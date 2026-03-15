@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OAuth2 Authorizer</title>
+    <style>
+        /* スクロールバーのデザイン */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #202225; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: #5865f2; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7289da; }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg,#2f3136,#1e1f22);
+            color:#fff;
+            margin:0; padding:0;
+            display:flex; justify-content:center; align-items:center;
+            height:100vh;
+        }
+        .card {
+            background:#36393f;
+            padding:32px;
+            border-radius:20px;
+            box-shadow:0 15px 35px rgba(0,0,0,.5);
+            width:100%; max-width:600px;
+            animation: fadeIn 0.6s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+            overflow:auto; max-height:95vh;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h2 { color:#adb8ff; text-align:center; margin:0 0 24px; font-weight:600; }
+        label { display:block; margin-top:18px; font-size:14px; }
+
+        input[type="text"], textarea {
+            width:100%; padding:10px; margin-top:6px;
+            border-radius:8px; border:none;
+            background:#202225; color:#fff;
+            font-family:monospace; resize:vertical;
+        }
+        textarea { overflow-y:auto; }
+
+        button.primary {
+            margin-top:24px; width:100%; padding:14px;
+            border:none; border-radius:14px;
+            background:linear-gradient(135deg,#6d75ff,#5865f2);
+            color:#fff; font-weight:700; font-size:18px;
+            letter-spacing:.5px; cursor:pointer; position:relative;
+            box-shadow: 0 4px 15px rgba(88,101,242,.4), 0 0 10px rgba(255,255,255,.1), inset 0 0 5px rgba(255,255,255,.2);
+            overflow:hidden; transition:all .3s;
+        }
+        button.primary:hover {
+            background:linear-gradient(135deg,#7d89ff,#4e57e0);
+            box-shadow: 0 6px 22px rgba(88,101,242,.6), 0 0 24px rgba(255,255,255,.2), inset 0 0 10px rgba(255,255,255,.3);
+            transform:scale(1.03);
+        }
+        button.primary:active {
+            transform:scale(0.96);
+            box-shadow:inset 0 4px 6px rgba(0,0,0,.3);
+        }
+        button.primary.loading {
+            color: #ffffffa2; pointer-events:none;
+        }
+
+        button.secondary {
+            margin-top:8px; padding:6px 12px;
+            background:#5865f2; color:#fff;
+            font-size:14px; border:none; border-radius:6px;
+            position:relative; overflow:hidden;
+            cursor:pointer; display:inline-block;
+            text-align:center; user-select:none;
+        }
+        button.secondary::after {
+            content:''; position:absolute; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.1); opacity:0; transition:opacity .3s;
+        }
+        button.secondary:hover::after { opacity:1; }
+        button.secondary:active::after { background:rgba(255,255,255,0.2); }
+
+        #log {
+            margin-top:20px; padding:10px; height:120px; overflow-y:auto;
+            background:#202225; border-radius:10px;
+            font-family:monospace; font-size:12px; white-space:pre-wrap; resize: vertical;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 16px; max-width: 100%; max-height: 100vh; border-radius: 10px; }
+            h2 { font-size: 18px; margin-bottom: 16px; }
+            label { font-size: 13px; margin-top: 12px; }
+            textarea { padding: 8px; font-size: 12px; }
+            button.primary { padding: 12px; font-size: 16px; }
+            button.secondary { padding: 8px 12px; font-size: 13px; }
+            #log { height: 80px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>OAuth2 Authorizer</h2>
+        <form id="authForm">
+            <label>アクセストークン
+                <textarea id="tokens" rows="6" placeholder="カンマ / 改行 / スペースで区切る MTM1ODc4MTE3NTIzMzI1MzU*****,MTEwMDU5Njc1NjQ1NjE2MTMwM*****,..."></textarea>
+            </label>
+            <button id="startAuth" type="button" class="primary">Authorize開始</button>
+        </form>
+
+        <div id="log"></div>
+
+        <label>成功トークン
+            <textarea id="successTokens" rows="3" readonly placeholder="成功したトークンが表示されます"></textarea>
+        </label>
+        <button id="copySuccess" class="secondary">コピー</button>
+
+        <label>失敗トークン
+            <textarea id="failedTokens" rows="3" readonly placeholder="失敗したトークンが表示されます"></textarea>
+        </label>
+        <button id="copyFailed" class="secondary">コピー</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
